@@ -2003,6 +2003,7 @@ public final class io/github/ppuetsch/restic/RestoreOptions {
 	public final fun getIncludeXattrs ()Ljava/util/List;
 	public final fun getIncludes ()Ljava/util/List;
 	public final fun getOverwrite ()Lio/github/ppuetsch/restic/OverwriteBehavior;
+	public final fun getOwnershipByName ()Z
 	public final fun getSparse ()Z
 	public final fun getVerbosity ()I
 	public final fun getVerify ()Z
@@ -2029,6 +2030,9 @@ public final class io/github/ppuetsch/restic/RestoreOptions$Builder {
 	public final fun includeFile (Ljava/nio/file/Path;)Lio/github/ppuetsch/restic/RestoreOptions$Builder;
 	public final fun includeXattr (Ljava/lang/String;)Lio/github/ppuetsch/restic/RestoreOptions$Builder;
 	public final fun overwrite (Lio/github/ppuetsch/restic/OverwriteBehavior;)Lio/github/ppuetsch/restic/RestoreOptions$Builder;
+	public final fun ownershipByName ()Lio/github/ppuetsch/restic/RestoreOptions$Builder;
+	public final fun ownershipByName (Z)Lio/github/ppuetsch/restic/RestoreOptions$Builder;
+	public static synthetic fun ownershipByName$default (Lio/github/ppuetsch/restic/RestoreOptions$Builder;ZILjava/lang/Object;)Lio/github/ppuetsch/restic/RestoreOptions$Builder;
 	public final fun path (Ljava/lang/String;)Lio/github/ppuetsch/restic/RestoreOptions$Builder;
 	public final fun sparse ()Lio/github/ppuetsch/restic/RestoreOptions$Builder;
 	public final fun sparse (Z)Lio/github/ppuetsch/restic/RestoreOptions$Builder;

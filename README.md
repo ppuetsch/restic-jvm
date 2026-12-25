@@ -227,7 +227,7 @@ Some options need a newer restic than the oldest supported 0.18; older versions 
 
 | Since restic | Library |
 |---|---|
-| 0.19 | `Compression.FASTEST` and `BETTER`, `include*` of `RewriteOptions`, `host`, `path` and `tag` of `CheckOptions` |
+| 0.19 | `Compression.FASTEST` and `BETTER`, `include*` of `RewriteOptions`, `host`, `path` and `tag` of `CheckOptions`, `ownershipByName` of `RestoreOptions` (not on Windows) |
 | 0.20 | `ListObjectType.packsOf(snapshotId)`; `BackupEvent.ExcludedItem` and `PruneResult.statistics` stay silent before |
 
 Global flags (`--no-lock`, `--compression`, `--limit-upload`, `--option`, ...) are on `ResticConfiguration`.

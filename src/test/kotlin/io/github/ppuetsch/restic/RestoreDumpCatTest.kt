@@ -3,6 +3,7 @@ package io.github.ppuetsch.restic
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -138,6 +139,15 @@ class RestoreDumpCatTest {
             sparse()
         }
         assertEquals("hello", restoredFile("a.txt")?.readText())
+    }
+
+    @Test
+    fun `ownership can be restored by name`() {
+        assumeFalse(System.getProperty("os.name").startsWith("Windows"), "restic has no --ownership-by-name on Windows")
+        assumeResticAtLeast(0, 19)
+        restic.restore(sourceSpec(), target) { ownershipByName() }
+        val source = fixture.source.resolve("a.txt")
+        assertEquals(Files.getOwner(source), Files.getOwner(restoredFile("a.txt")!!))
     }
 
     @Test
