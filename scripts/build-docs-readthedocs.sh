@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Baut die API-Doku auf Read the Docs. Dessen Build-Images bringen kein Java mit, deshalb wird ein fest
-# vorgegebenes Temurin-JDK geladen und vor dem Entpacken gegen seine Prüfsumme verifiziert.
+# Builds the API docs on Read the Docs. Its build images ship no Java, so a pinned Temurin JDK is downloaded and checked
+# against its checksum before it is unpacked.
 set -euo pipefail
 
 readonly JDK_URL="https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5%2B8/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5_8.tar.gz"

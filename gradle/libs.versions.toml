@@ -1,6 +1,6 @@
 [versions]
 # restic shipped in the restic-jvm-binary-* artifacts; CI tests the library against it
-restic-bundled = "0.19.1"
+restic-bundled = "0.20.0"
 kotlin = "2.4.21"
 ktlint-gradle = "14.2.0"
 ktlint-engine = "1.8.0"
@@ -15,14 +15,16 @@ gradle-pitest = "1.19.0"
 pitest-core = "1.30.1"
 pitest-junit5 = "1.2.3"
 cyclonedx = "3.5.1"
-# Untergrenzen für Abhängigkeiten der Build-Werkzeuge (Dokka, ktlint, Kotlin-Plugin), deren gesperrte Versionen
-# bekannte Schwachstellen haben; scripts/vulnerable_locks.py findet die nächsten Kandidaten.
+# Minimum versions for dependencies of the build tools (Dokka, ktlint, Kotlin plugin, dependency-check) whose own choice
+# has known vulnerabilities; scripts/vulnerable_locks.py finds the next candidates.
 floor-jackson2 = "2.22.4"
 floor-guava = "33.7.2-jre"
 floor-jsoup = "1.23.2"
 floor-freemarker = "2.3.35"
 floor-logback = "1.5.38"
 floor-bouncycastle = "1.86"
+floor-httpclient5 = "5.6.4"
+floor-json = "20260719"
 
 [libraries]
 jackson-databind = { module = "tools.jackson.core:jackson-databind", version.ref = "jackson" }
@@ -35,6 +37,8 @@ floor-jsoup = { module = "org.jsoup:jsoup", version.ref = "floor-jsoup" }
 floor-freemarker = { module = "org.freemarker:freemarker", version.ref = "floor-freemarker" }
 floor-logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "floor-logback" }
 floor-logback-core = { module = "ch.qos.logback:logback-core", version.ref = "floor-logback" }
+floor-httpclient5 = { module = "org.apache.httpcomponents.client5:httpclient5", version.ref = "floor-httpclient5" }
+floor-json = { module = "org.json:json", version.ref = "floor-json" }
 floor-bouncycastle-prov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "floor-bouncycastle" }
 floor-bouncycastle-pg = { module = "org.bouncycastle:bcpg-jdk18on", version.ref = "floor-bouncycastle" }
 floor-bouncycastle-pkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "floor-bouncycastle" }

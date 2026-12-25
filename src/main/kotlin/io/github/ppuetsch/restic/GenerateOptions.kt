@@ -56,7 +56,7 @@ public class GenerateOptions private constructor(
         public fun build(): GenerateOptions = GenerateOptions(this)
     }
 
-    /** Einstieg in den [Builder]. */
+    /** Entry point to the [Builder]. */
     public companion object {
         /** A new [Builder] without targets. */
         @JvmStatic

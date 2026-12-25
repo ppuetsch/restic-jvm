@@ -37,7 +37,7 @@ public class StatsOptions private constructor(
 
     internal fun arguments(): List<String> =
         buildList {
-            addAll(filter.arguments())
+            addAll(filter.argumentsFor(snapshotIds))
             optionalValue("--mode", mode?.cliValue)
             addAll(snapshotIds)
         }
@@ -52,7 +52,7 @@ public class StatsOptions private constructor(
         /** Selects only snapshots of this host (`--host`); may be repeated. */
         public fun host(hostname: String): Builder = apply { filter.host(hostname) }
 
-        /** Selects only snapshots that backed up exactly this path (`--path`); may be repeated. */
+        /** Selects only snapshots that backed up this path (`--path`); if repeated, all paths must match. */
         public fun path(absolutePath: String): Builder = apply { filter.path(absolutePath) }
 
         /** Selects only snapshots carrying all of these tags (`--tag`); several calls are combined with OR. */

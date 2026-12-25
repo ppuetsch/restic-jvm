@@ -37,6 +37,7 @@ public enum class OverwriteBehavior(
  * @property caseInsensitiveIncludeFiles Files with include patterns ignoring case (`--iinclude-file`).
  * @property includeXattrs Extended attributes to restore (`--include-xattr`).
  * @property overwrite Handling of existing files (`--overwrite`).
+ * @property ownershipByName Restores owner and group by name instead of by number (`--ownership-by-name`).
  * @property sparse Restores files with holes in a space-saving way (`--sparse`).
  * @property verify Verifies the restored files (`--verify`).
  * @property verbosity Number of `--verbose`.
@@ -59,6 +60,7 @@ public class RestoreOptions private constructor(
     public val caseInsensitiveIncludeFiles: List<Path> = builder.caseInsensitiveIncludeFiles.toList()
     public val includeXattrs: List<String> = builder.includeXattrs.toList()
     public val overwrite: OverwriteBehavior? = builder.overwrite
+    public val ownershipByName: Boolean = builder.ownershipByName
     public val sparse: Boolean = builder.sparse
     public val verify: Boolean = builder.verify
     public val verbosity: Int = builder.verbosity
@@ -80,6 +82,7 @@ public class RestoreOptions private constructor(
             caseInsensitiveIncludeFiles.forEach { optionalValue("--iinclude-file", it) }
             includeXattrs.forEach { optionalValue("--include-xattr", it) }
             optionalValue("--overwrite", overwrite?.cliValue)
+            optionalFlag("--ownership-by-name", ownershipByName)
             optionalFlag("--sparse", sparse)
             optionalFlag("--verify", verify)
             repeat(verbosity) { add("--verbose") }
@@ -101,6 +104,7 @@ public class RestoreOptions private constructor(
         internal val caseInsensitiveIncludeFiles: MutableList<Path> = mutableListOf()
         internal val includeXattrs: MutableList<String> = mutableListOf()
         internal var overwrite: OverwriteBehavior? = null
+        internal var ownershipByName: Boolean = false
         internal var sparse: Boolean = false
         internal var verify: Boolean = false
         internal var verbosity: Int = 0
@@ -155,6 +159,13 @@ public class RestoreOptions private constructor(
 
         /** Handling of files that already exist in the target (`--overwrite`). */
         public fun overwrite(behavior: OverwriteBehavior): Builder = apply { overwrite = behavior }
+
+        /**
+         * Restores owner and group by name instead of by number (`--ownership-by-name`), for machines where the same user
+         * has another number; POSIX ACLs keep their numbers. Needs restic 0.19 or later; not available on Windows.
+         */
+        @JvmOverloads
+        public fun ownershipByName(enabled: Boolean = true): Builder = apply { ownershipByName = enabled }
 
         /** Creates ranges of zero bytes as holes instead of writing them (`--sparse`). */
         @JvmOverloads

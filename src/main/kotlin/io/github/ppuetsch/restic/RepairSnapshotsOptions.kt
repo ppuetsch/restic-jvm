@@ -21,7 +21,7 @@ public class RepairSnapshotsOptions private constructor(
 
     internal fun arguments(): List<String> =
         buildList {
-            addAll(filter.arguments())
+            addAll(filter.argumentsFor(snapshotIds))
             optionalFlag("--dry-run", dryRun)
             optionalFlag("--forget", forget)
             addAll(snapshotIds)
@@ -37,7 +37,7 @@ public class RepairSnapshotsOptions private constructor(
         /** Selects only snapshots of this host (`--host`); may be repeated. */
         public fun host(hostname: String): Builder = apply { filter.host(hostname) }
 
-        /** Selects only snapshots that backed up exactly this path (`--path`); may be repeated. */
+        /** Selects only snapshots that backed up this path (`--path`); if repeated, all paths must match. */
         public fun path(absolutePath: String): Builder = apply { filter.path(absolutePath) }
 
         /** Selects only snapshots carrying all of these tags (`--tag`); several calls are combined with OR. */
@@ -50,7 +50,10 @@ public class RepairSnapshotsOptions private constructor(
         @JvmOverloads
         public fun dryRun(enabled: Boolean = true): Builder = apply { dryRun = enabled }
 
-        /** Removes the broken original snapshots after the repair (`--forget`). */
+        /**
+         * Removes the broken original snapshots after the repair (`--forget`). With restic 0.20 or later this also removes
+         * snapshot files that cannot be read at all, provided they are named with [snapshotId].
+         */
         @JvmOverloads
         public fun forget(enabled: Boolean = true): Builder = apply { forget = enabled }
 

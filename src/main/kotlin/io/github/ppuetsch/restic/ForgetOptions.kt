@@ -60,7 +60,7 @@ public class ForgetOptions private constructor(
 
     internal fun arguments(): List<String> =
         buildList {
-            addAll(filter.arguments())
+            addAll(filter.argumentsFor(snapshotIds))
             optionalValue("--keep-last", keepLast)
             optionalValue("--keep-hourly", keepHourly)
             optionalValue("--keep-daily", keepDaily)

@@ -108,4 +108,13 @@ class DocumentationExamplesTest {
 
         assertEquals(settings, restored);
     }
+
+    @Test
+    void cleanUpAndSeeHowMuchSpaceWasFreed() {
+        restic.forget(ForgetOptions.builder().keepLast(1).build());
+        PruneResult result = restic.maintenance().prune();
+        System.out.println("freed " + result.getBytesFreed() + " bytes in " + result.getPacksDeleted() + " packs");
+
+        assertTrue(result.getBytesFreed() > 0);
+    }
 }

@@ -7,7 +7,10 @@ public class MaintenanceCommands internal constructor(
     /**
      * Frees space no snapshot references any more (`restic prune`).
      *
-     * @param listener Receives the text output while restic runs.
+     * Without a listener, restic 0.20 and later report exact figures in [PruneResult.statistics]. restic shows its progress
+     * only as text, so with a listener the figures are read from that text and sizes are rounded.
+     *
+     * @param listener Receives the text output, including the progress, while restic runs.
      */
     @JvmOverloads
     public fun prune(

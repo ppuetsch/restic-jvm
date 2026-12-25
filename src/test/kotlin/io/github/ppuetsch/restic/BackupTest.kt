@@ -247,4 +247,32 @@ class BackupTest {
         assertTrue(token.isCancelled)
         assertFalse(snapshots().isNotEmpty())
     }
+
+    @Test
+    fun `verbose reports excluded items`() {
+        assumeResticAtLeast(0, 20)
+        val excluded = mutableListOf<String>()
+        val options =
+            BackupOptions
+                .builder()
+                .verbose()
+                .exclude("*.log")
+                .exclude("sub")
+                .build()
+
+        restic.backup(listOf(source), options) { event ->
+            if (event is BackupEvent.ExcludedItem) excluded += event.item
+        }
+
+        assertEquals(setOf(source.resolve("debug.log").toString(), source.resolve("sub").toString()), excluded.toSet())
+    }
+
+    @Test
+    fun `every compression level is accepted`() {
+        assumeResticAtLeast(0, 19)
+        Compression.entries.forEach { level ->
+            val summary = resticFor(repository) { compression(level) }.backup(listOf(source)).summary
+            assertNotNull(summary.snapshotId, level.toString())
+        }
+    }
 }

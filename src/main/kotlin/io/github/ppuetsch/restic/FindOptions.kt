@@ -47,7 +47,7 @@ public class FindOptions private constructor(
 
     internal fun arguments(): List<String> =
         buildList {
-            addAll(filter.arguments())
+            addAll(filter.argumentsFor(snapshotIds))
             snapshotIds.forEach { optionalValue("--snapshot", it) }
             optionalFlag("--ignore-case", ignoreCase)
             optionalFlag("--long", long)
@@ -74,7 +74,7 @@ public class FindOptions private constructor(
         /** Searches only snapshots of this host (`--host`); may be repeated. */
         public fun host(hostname: String): Builder = apply { filter.host(hostname) }
 
-        /** Searches only snapshots that backed up exactly this path (`--path`); may be repeated. */
+        /** Searches only snapshots that backed up this path (`--path`); if repeated, all paths must match. */
         public fun path(absolutePath: String): Builder = apply { filter.path(absolutePath) }
 
         /** Searches only snapshots carrying all of these tags (`--tag`); several calls are combined with OR. */

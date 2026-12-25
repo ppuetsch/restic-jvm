@@ -3,7 +3,7 @@ package io.github.ppuetsch.restic
 /**
  * Version of the restic binary, as [ToolCommands.version] returns it.
  *
- * @property version Version number, for example `0.19.1`.
+ * @property version Version number, for example `0.20.0`.
  * @property goVersion Go version restic was built with.
  * @property goOs Operating system of the binary, for example `linux` or `windows`.
  * @property goArch Processor architecture of the binary, for example `amd64`.

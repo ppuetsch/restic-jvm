@@ -19,6 +19,12 @@ public enum class Compression(
     /** No compression. */
     OFF("off"),
 
+    /** Fastest compression, larger than [AUTO]; needs restic 0.19 or later. */
+    FASTEST("fastest"),
+
+    /** Better compression than [AUTO], faster than [MAX]; needs restic 0.19 or later. */
+    BETTER("better"),
+
     /** Strongest compression at the cost of speed. */
     MAX("max"),
 }
@@ -244,10 +250,10 @@ public class ResticConfiguration private constructor(
         /** When a stuck backend request is aborted and retried (`--stuck-request-timeout`). */
         public fun stuckRequestTimeout(duration: Duration): Builder = apply { this.stuckRequestTimeout = duration }
 
-        /** Download-Limit in KiB/s (`--limit-download`). */
+        /** Download limit in KiB/s (`--limit-download`). */
         public fun limitDownloadKibPerSecond(rate: Long): Builder = apply { this.limitDownloadKibPerSecond = rate }
 
-        /** Upload-Limit in KiB/s (`--limit-upload`). */
+        /** Upload limit in KiB/s (`--limit-upload`). */
         public fun limitUploadKibPerSecond(rate: Long): Builder = apply { this.limitUploadKibPerSecond = rate }
 
         /** User agent for HTTP-based backends (`--http-user-agent`). */
@@ -278,7 +284,7 @@ public class ResticConfiguration private constructor(
         public fun build(): ResticConfiguration = ResticConfiguration(this)
     }
 
-    /** Einstieg in den [Builder]. */
+    /** Entry point to the [Builder]. */
     public companion object {
         private const val PASSWORD_VARIABLE: String = "RESTIC_PASSWORD"
 

@@ -1,7 +1,7 @@
 version: 2
 updates:
-  # Hält die auf Commit-SHAs festgelegten Actions aktuell. Gradle-Abhängigkeiten bleiben manuell,
-  # weil Updates dort Lockdateien und verification-metadata.xml neu schreiben müssen.
+  # Keeps the actions pinned to commit SHAs current. Gradle dependencies stay manual, because updating them has to
+  # rewrite the lock files and verification-metadata.xml.
   - package-ecosystem: github-actions
     directory: /
     schedule:

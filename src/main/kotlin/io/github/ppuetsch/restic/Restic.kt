@@ -197,7 +197,7 @@ public class Restic(
      * Removes snapshots by retention rules or explicitly by ID (`restic forget`).
      * Space is freed only by [MaintenanceCommands.prune], or in the same call with [ForgetOptions.Builder.prune].
      *
-     * @param outputListener Receives the text output of a subsequent prune run and the error output.
+     * @param outputListener Receives the output of a subsequent prune run as readable text and the error output.
      */
     @JvmOverloads
     public fun forget(

@@ -1,6 +1,9 @@
 package io.github.ppuetsch.restic
 
-import java.time.Instant
+private const val LIST_COMMAND: String = "list"
+
+/** Tells IDs from the progress line restic prints to standard output while it collects the packs of a snapshot. */
+private val OBJECT_ID = Regex("[0-9a-f]{64}")
 
 /**
  * The kinds of objects [Restic.list] can enumerate; the type parameter is what the list contains.
@@ -18,6 +21,18 @@ public class ListObjectType<T : Any> private constructor(
 
     /** The available kinds. */
     public companion object {
+        /**
+         * The pack files needed to restore one snapshot (`restic list packs <snapshot>`), for example to fetch exactly these
+         * from cold storage beforehand. Needs restic 0.20 or later; older versions reject the call.
+         *
+         * @param snapshotId Snapshot ID, short ID or [Restic.LATEST].
+         */
+        @JvmStatic
+        public fun packsOf(snapshotId: String): ListObjectType<Pack> =
+            ListObjectType("PACKS of $snapshotId") { runner ->
+                listEntries(runner, "packs", snapshotId).filter(OBJECT_ID::matches).map(::Pack)
+            }
+
         /** Pack files holding the actual data. */
         @JvmField
         public val PACKS: ListObjectType<Pack> = ListObjectType("PACKS") { runner -> listEntries(runner, "packs").map(::Pack) }
@@ -58,9 +73,9 @@ public class ListObjectType<T : Any> private constructor(
 
 private fun listEntries(
     runner: ProcessRunner,
-    cliType: String,
+    vararg typeAndSelection: String,
 ): List<String> {
     val lines = mutableListOf<String>()
-    runner.runChecked(listOf("list", cliType)) { line -> line.trim().takeIf(String::isNotEmpty)?.let(lines::add) }
+    runner.runChecked(listOf(LIST_COMMAND) + typeAndSelection) { line -> line.trim().takeIf(String::isNotEmpty)?.let(lines::add) }
     return lines
 }

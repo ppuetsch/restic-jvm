@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: install-restic.sh <version> <target-dir>
-# Lädt die offizielle restic-Release-Binary und prüft sie gegen SHA256SUMS.
+# Downloads the official restic release binary and checks it against SHA256SUMS.
 set -euo pipefail
 
 version="$1"

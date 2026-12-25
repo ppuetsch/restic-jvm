@@ -25,6 +25,17 @@ public final class io/github/ppuetsch/restic/BackupEvent$Error : io/github/ppuet
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class io/github/ppuetsch/restic/BackupEvent$ExcludedItem : io/github/ppuetsch/restic/BackupEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/ppuetsch/restic/BackupEvent$ExcludedItem;
+	public static synthetic fun copy$default (Lio/github/ppuetsch/restic/BackupEvent$ExcludedItem;Ljava/lang/String;ILjava/lang/Object;)Lio/github/ppuetsch/restic/BackupEvent$ExcludedItem;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getItem ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/github/ppuetsch/restic/BackupEvent$FileAction : io/github/ppuetsch/restic/BackupEvent {
 	public fun <init> (Ljava/lang/String;Ljava/lang/String;JJ)V
 	public final fun component1 ()Ljava/lang/String;
@@ -373,6 +384,7 @@ public final class io/github/ppuetsch/restic/CheckOptions {
 	public static final field DEFAULT Lio/github/ppuetsch/restic/CheckOptions;
 	public static final fun builder ()Lio/github/ppuetsch/restic/CheckOptions$Builder;
 	public final fun getCancellationToken ()Lio/github/ppuetsch/restic/CancellationToken;
+	public final fun getFilter ()Lio/github/ppuetsch/restic/SnapshotFilter;
 	public final fun getProgressListener ()Lio/github/ppuetsch/restic/CheckProgressListener;
 	public final fun getReadData ()Z
 	public final fun getReadDataSubset ()Ljava/lang/String;
@@ -382,11 +394,14 @@ public final class io/github/ppuetsch/restic/CheckOptions {
 public final class io/github/ppuetsch/restic/CheckOptions$Builder {
 	public final fun build ()Lio/github/ppuetsch/restic/CheckOptions;
 	public final fun cancellationToken (Lio/github/ppuetsch/restic/CancellationToken;)Lio/github/ppuetsch/restic/CheckOptions$Builder;
+	public final fun host (Ljava/lang/String;)Lio/github/ppuetsch/restic/CheckOptions$Builder;
+	public final fun path (Ljava/lang/String;)Lio/github/ppuetsch/restic/CheckOptions$Builder;
 	public final fun progress (Lio/github/ppuetsch/restic/CheckProgressListener;)Lio/github/ppuetsch/restic/CheckOptions$Builder;
 	public final fun readData ()Lio/github/ppuetsch/restic/CheckOptions$Builder;
 	public final fun readData (Z)Lio/github/ppuetsch/restic/CheckOptions$Builder;
 	public static synthetic fun readData$default (Lio/github/ppuetsch/restic/CheckOptions$Builder;ZILjava/lang/Object;)Lio/github/ppuetsch/restic/CheckOptions$Builder;
 	public final fun readDataSubset (Ljava/lang/String;)Lio/github/ppuetsch/restic/CheckOptions$Builder;
+	public final fun tag ([Ljava/lang/String;)Lio/github/ppuetsch/restic/CheckOptions$Builder;
 	public final fun withCache ()Lio/github/ppuetsch/restic/CheckOptions$Builder;
 	public final fun withCache (Z)Lio/github/ppuetsch/restic/CheckOptions$Builder;
 	public static synthetic fun withCache$default (Lio/github/ppuetsch/restic/CheckOptions$Builder;ZILjava/lang/Object;)Lio/github/ppuetsch/restic/CheckOptions$Builder;
@@ -474,6 +489,8 @@ public final class io/github/ppuetsch/restic/CompletionShell : java/lang/Enum {
 
 public final class io/github/ppuetsch/restic/Compression : java/lang/Enum {
 	public static final field AUTO Lio/github/ppuetsch/restic/Compression;
+	public static final field BETTER Lio/github/ppuetsch/restic/Compression;
+	public static final field FASTEST Lio/github/ppuetsch/restic/Compression;
 	public static final field MAX Lio/github/ppuetsch/restic/Compression;
 	public static final field OFF Lio/github/ppuetsch/restic/Compression;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
@@ -918,12 +935,16 @@ public final class io/github/ppuetsch/restic/ForgetReason {
 
 public final class io/github/ppuetsch/restic/ForgetResult {
 	public fun <init> (Ljava/util/List;Ljava/util/List;)V
+	public fun <init> (Ljava/util/List;Ljava/util/List;Lio/github/ppuetsch/restic/PruneResult;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/List;Lio/github/ppuetsch/restic/PruneResult;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/util/List;
 	public final fun component2 ()Ljava/util/List;
-	public final fun copy (Ljava/util/List;Ljava/util/List;)Lio/github/ppuetsch/restic/ForgetResult;
-	public static synthetic fun copy$default (Lio/github/ppuetsch/restic/ForgetResult;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lio/github/ppuetsch/restic/ForgetResult;
+	public final fun component3 ()Lio/github/ppuetsch/restic/PruneResult;
+	public final fun copy (Ljava/util/List;Ljava/util/List;Lio/github/ppuetsch/restic/PruneResult;)Lio/github/ppuetsch/restic/ForgetResult;
+	public static synthetic fun copy$default (Lio/github/ppuetsch/restic/ForgetResult;Ljava/util/List;Ljava/util/List;Lio/github/ppuetsch/restic/PruneResult;ILjava/lang/Object;)Lio/github/ppuetsch/restic/ForgetResult;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getGroups ()Ljava/util/List;
+	public final fun getPrune ()Lio/github/ppuetsch/restic/PruneResult;
 	public final fun getPruneOutputLines ()Ljava/util/List;
 	public fun hashCode ()I
 	public final fun removedSnapshots ()Ljava/util/List;
@@ -1110,10 +1131,12 @@ public final class io/github/ppuetsch/restic/ListObjectType {
 	public static final field LOCKS Lio/github/ppuetsch/restic/ListObjectType;
 	public static final field PACKS Lio/github/ppuetsch/restic/ListObjectType;
 	public static final field SNAPSHOTS Lio/github/ppuetsch/restic/ListObjectType;
+	public static final fun packsOf (Ljava/lang/String;)Lio/github/ppuetsch/restic/ListObjectType;
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class io/github/ppuetsch/restic/ListObjectType$Companion {
+	public final fun packsOf (Ljava/lang/String;)Lio/github/ppuetsch/restic/ListObjectType;
 }
 
 public final class io/github/ppuetsch/restic/Lock : io/github/ppuetsch/restic/RepositoryObject {
@@ -1395,6 +1418,66 @@ public final class io/github/ppuetsch/restic/OverwriteBehavior : java/lang/Enum 
 public final class io/github/ppuetsch/restic/Pack : io/github/ppuetsch/restic/RepositoryObject {
 }
 
+public final class io/github/ppuetsch/restic/PruneBlobCounts {
+	public fun <init> (JJJJJJJJJ)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun component6 ()J
+	public final fun component7 ()J
+	public final fun component8 ()J
+	public final fun component9 ()J
+	public final fun copy (JJJJJJJJJ)Lio/github/ppuetsch/restic/PruneBlobCounts;
+	public static synthetic fun copy$default (Lio/github/ppuetsch/restic/PruneBlobCounts;JJJJJJJJJILjava/lang/Object;)Lio/github/ppuetsch/restic/PruneBlobCounts;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDuplicate ()J
+	public final fun getRemaining ()J
+	public final fun getRemovedByRepacking ()J
+	public final fun getRemovedTotal ()J
+	public final fun getRemovedWithPacks ()J
+	public final fun getRepacked ()J
+	public final fun getTotal ()J
+	public final fun getUnused ()J
+	public final fun getUsed ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ppuetsch/restic/PruneByteCounts {
+	public fun <init> (JJJJJJJJJJJJ)V
+	public final fun component1 ()J
+	public final fun component10 ()J
+	public final fun component11 ()J
+	public final fun component12 ()J
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun component6 ()J
+	public final fun component7 ()J
+	public final fun component8 ()J
+	public final fun component9 ()J
+	public final fun copy (JJJJJJJJJJJJ)Lio/github/ppuetsch/restic/PruneByteCounts;
+	public static synthetic fun copy$default (Lio/github/ppuetsch/restic/PruneByteCounts;JJJJJJJJJJJJILjava/lang/Object;)Lio/github/ppuetsch/restic/PruneByteCounts;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDuplicate ()J
+	public final fun getRemaining ()J
+	public final fun getRemainingUnused ()J
+	public final fun getRemovedByRepacking ()J
+	public final fun getRemovedTotal ()J
+	public final fun getRemovedWithPacks ()J
+	public final fun getRepacked ()J
+	public final fun getTotal ()J
+	public final fun getUncompressed ()J
+	public final fun getUnreferenced ()J
+	public final fun getUnused ()J
+	public final fun getUsed ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/github/ppuetsch/restic/PruneOptions {
 	public static final field Companion Lio/github/ppuetsch/restic/PruneOptions$Companion;
 	public static final field DEFAULT Lio/github/ppuetsch/restic/PruneOptions;
@@ -1430,26 +1513,71 @@ public final class io/github/ppuetsch/restic/PruneOptions$Companion {
 	public final fun builder ()Lio/github/ppuetsch/restic/PruneOptions$Builder;
 }
 
+public final class io/github/ppuetsch/restic/PrunePackCounts {
+	public fun <init> (JJJJJJJJJ)V
+	public final fun component1 ()J
+	public final fun component2 ()J
+	public final fun component3 ()J
+	public final fun component4 ()J
+	public final fun component5 ()J
+	public final fun component6 ()J
+	public final fun component7 ()J
+	public final fun component8 ()J
+	public final fun component9 ()J
+	public final fun copy (JJJJJJJJJ)Lio/github/ppuetsch/restic/PrunePackCounts;
+	public static synthetic fun copy$default (Lio/github/ppuetsch/restic/PrunePackCounts;JJJJJJJJJILjava/lang/Object;)Lio/github/ppuetsch/restic/PrunePackCounts;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKept ()J
+	public final fun getPartlyUsed ()J
+	public final fun getRemoved ()J
+	public final fun getRemovedTotal ()J
+	public final fun getRepacked ()J
+	public final fun getTotal ()J
+	public final fun getUnreferenced ()J
+	public final fun getUnused ()J
+	public final fun getUsed ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class io/github/ppuetsch/restic/PruneResult {
 	public fun <init> (Ljava/util/List;)V
 	public fun <init> (Ljava/util/List;Ljava/lang/Integer;)V
 	public fun <init> (Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;)V
 	public fun <init> (Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;)V
 	public fun <init> (Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;)V
-	public synthetic fun <init> (Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;Lio/github/ppuetsch/restic/PruneStatistics;)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;Lio/github/ppuetsch/restic/PruneStatistics;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/util/List;
 	public final fun component2 ()Ljava/lang/Integer;
 	public final fun component3 ()Ljava/lang/Integer;
 	public final fun component4 ()Ljava/lang/Integer;
 	public final fun component5 ()Ljava/lang/Long;
-	public final fun copy (Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;)Lio/github/ppuetsch/restic/PruneResult;
-	public static synthetic fun copy$default (Lio/github/ppuetsch/restic/PruneResult;Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;ILjava/lang/Object;)Lio/github/ppuetsch/restic/PruneResult;
+	public final fun component6 ()Lio/github/ppuetsch/restic/PruneStatistics;
+	public final fun copy (Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;Lio/github/ppuetsch/restic/PruneStatistics;)Lio/github/ppuetsch/restic/PruneResult;
+	public static synthetic fun copy$default (Lio/github/ppuetsch/restic/PruneResult;Ljava/util/List;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Integer;Ljava/lang/Long;Lio/github/ppuetsch/restic/PruneStatistics;ILjava/lang/Object;)Lio/github/ppuetsch/restic/PruneResult;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBytesFreed ()Ljava/lang/Long;
 	public final fun getOutputLines ()Ljava/util/List;
 	public final fun getPacksDeleted ()Ljava/lang/Integer;
 	public final fun getPacksRepacked ()Ljava/lang/Integer;
 	public final fun getPacksToKeep ()Ljava/lang/Integer;
+	public final fun getStatistics ()Lio/github/ppuetsch/restic/PruneStatistics;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/ppuetsch/restic/PruneStatistics {
+	public fun <init> (Lio/github/ppuetsch/restic/PruneBlobCounts;Lio/github/ppuetsch/restic/PruneByteCounts;Lio/github/ppuetsch/restic/PrunePackCounts;)V
+	public final fun component1 ()Lio/github/ppuetsch/restic/PruneBlobCounts;
+	public final fun component2 ()Lio/github/ppuetsch/restic/PruneByteCounts;
+	public final fun component3 ()Lio/github/ppuetsch/restic/PrunePackCounts;
+	public final fun copy (Lio/github/ppuetsch/restic/PruneBlobCounts;Lio/github/ppuetsch/restic/PruneByteCounts;Lio/github/ppuetsch/restic/PrunePackCounts;)Lio/github/ppuetsch/restic/PruneStatistics;
+	public static synthetic fun copy$default (Lio/github/ppuetsch/restic/PruneStatistics;Lio/github/ppuetsch/restic/PruneBlobCounts;Lio/github/ppuetsch/restic/PruneByteCounts;Lio/github/ppuetsch/restic/PrunePackCounts;ILjava/lang/Object;)Lio/github/ppuetsch/restic/PruneStatistics;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBlobs ()Lio/github/ppuetsch/restic/PruneBlobCounts;
+	public final fun getBytes ()Lio/github/ppuetsch/restic/PruneByteCounts;
+	public final fun getPacks ()Lio/github/ppuetsch/restic/PrunePackCounts;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -1875,6 +2003,7 @@ public final class io/github/ppuetsch/restic/RestoreOptions {
 	public final fun getIncludeXattrs ()Ljava/util/List;
 	public final fun getIncludes ()Ljava/util/List;
 	public final fun getOverwrite ()Lio/github/ppuetsch/restic/OverwriteBehavior;
+	public final fun getOwnershipByName ()Z
 	public final fun getSparse ()Z
 	public final fun getVerbosity ()I
 	public final fun getVerify ()Z
@@ -1901,6 +2030,9 @@ public final class io/github/ppuetsch/restic/RestoreOptions$Builder {
 	public final fun includeFile (Ljava/nio/file/Path;)Lio/github/ppuetsch/restic/RestoreOptions$Builder;
 	public final fun includeXattr (Ljava/lang/String;)Lio/github/ppuetsch/restic/RestoreOptions$Builder;
 	public final fun overwrite (Lio/github/ppuetsch/restic/OverwriteBehavior;)Lio/github/ppuetsch/restic/RestoreOptions$Builder;
+	public final fun ownershipByName ()Lio/github/ppuetsch/restic/RestoreOptions$Builder;
+	public final fun ownershipByName (Z)Lio/github/ppuetsch/restic/RestoreOptions$Builder;
+	public static synthetic fun ownershipByName$default (Lio/github/ppuetsch/restic/RestoreOptions$Builder;ZILjava/lang/Object;)Lio/github/ppuetsch/restic/RestoreOptions$Builder;
 	public final fun path (Ljava/lang/String;)Lio/github/ppuetsch/restic/RestoreOptions$Builder;
 	public final fun sparse ()Lio/github/ppuetsch/restic/RestoreOptions$Builder;
 	public final fun sparse (Z)Lio/github/ppuetsch/restic/RestoreOptions$Builder;
@@ -1945,11 +2077,15 @@ public final class io/github/ppuetsch/restic/RewriteOptions {
 	public final fun getCancellationToken ()Lio/github/ppuetsch/restic/CancellationToken;
 	public final fun getCaseInsensitiveExcludeFiles ()Ljava/util/List;
 	public final fun getCaseInsensitiveExcludes ()Ljava/util/List;
+	public final fun getCaseInsensitiveIncludeFiles ()Ljava/util/List;
+	public final fun getCaseInsensitiveIncludes ()Ljava/util/List;
 	public final fun getDryRun ()Z
 	public final fun getExcludeFiles ()Ljava/util/List;
 	public final fun getExcludes ()Ljava/util/List;
 	public final fun getFilter ()Lio/github/ppuetsch/restic/SnapshotFilter;
 	public final fun getForget ()Z
+	public final fun getIncludeFiles ()Ljava/util/List;
+	public final fun getIncludes ()Ljava/util/List;
 	public final fun getNewHost ()Ljava/lang/String;
 	public final fun getNewTime ()Ljava/time/LocalDateTime;
 	public final fun getSnapshotIds ()Ljava/util/List;
@@ -1961,6 +2097,8 @@ public final class io/github/ppuetsch/restic/RewriteOptions$Builder {
 	public final fun cancellationToken (Lio/github/ppuetsch/restic/CancellationToken;)Lio/github/ppuetsch/restic/RewriteOptions$Builder;
 	public final fun caseInsensitiveExclude (Ljava/lang/String;)Lio/github/ppuetsch/restic/RewriteOptions$Builder;
 	public final fun caseInsensitiveExcludeFile (Ljava/nio/file/Path;)Lio/github/ppuetsch/restic/RewriteOptions$Builder;
+	public final fun caseInsensitiveInclude (Ljava/lang/String;)Lio/github/ppuetsch/restic/RewriteOptions$Builder;
+	public final fun caseInsensitiveIncludeFile (Ljava/nio/file/Path;)Lio/github/ppuetsch/restic/RewriteOptions$Builder;
 	public final fun dryRun ()Lio/github/ppuetsch/restic/RewriteOptions$Builder;
 	public final fun dryRun (Z)Lio/github/ppuetsch/restic/RewriteOptions$Builder;
 	public static synthetic fun dryRun$default (Lio/github/ppuetsch/restic/RewriteOptions$Builder;ZILjava/lang/Object;)Lio/github/ppuetsch/restic/RewriteOptions$Builder;
@@ -1970,6 +2108,8 @@ public final class io/github/ppuetsch/restic/RewriteOptions$Builder {
 	public final fun forget (Z)Lio/github/ppuetsch/restic/RewriteOptions$Builder;
 	public static synthetic fun forget$default (Lio/github/ppuetsch/restic/RewriteOptions$Builder;ZILjava/lang/Object;)Lio/github/ppuetsch/restic/RewriteOptions$Builder;
 	public final fun host (Ljava/lang/String;)Lio/github/ppuetsch/restic/RewriteOptions$Builder;
+	public final fun include (Ljava/lang/String;)Lio/github/ppuetsch/restic/RewriteOptions$Builder;
+	public final fun includeFile (Ljava/nio/file/Path;)Lio/github/ppuetsch/restic/RewriteOptions$Builder;
 	public final fun newHost (Ljava/lang/String;)Lio/github/ppuetsch/restic/RewriteOptions$Builder;
 	public final fun newTime (Ljava/time/LocalDateTime;)Lio/github/ppuetsch/restic/RewriteOptions$Builder;
 	public final fun path (Ljava/lang/String;)Lio/github/ppuetsch/restic/RewriteOptions$Builder;

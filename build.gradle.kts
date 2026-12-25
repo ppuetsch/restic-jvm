@@ -10,6 +10,8 @@ buildscript {
             classpath(libs.floor.jackson2.bom)
             classpath(libs.floor.guava)
             classpath(libs.floor.jsoup)
+            classpath(libs.floor.httpclient5)
+            classpath(libs.floor.json)
         }
     }
 }
@@ -31,7 +33,7 @@ plugins {
 }
 
 group = "io.github.ppuetsch"
-version = "0.1.2"
+version = "0.2.0"
 
 val repositoryUrl = "https://github.com/ppuetsch/restic-jvm"
 
@@ -42,18 +44,20 @@ val buildJavaVersion = 25
 // CI runs the tests once on the minimum version to prove the bytecode and API level really work there.
 val testJavaVersion = providers.gradleProperty("testJavaVersion").map(String::toInt).orElse(buildJavaVersion)
 
-// Untergrenzen knapp unter dem Stand unter Windows, wo die FUSE-Mount-Tests entfallen.
+// Just below the level on Windows, where the FUSE mount tests do not run.
 val minimumLineCoverage = "0.90".toBigDecimal()
 val minimumBranchCoverage = "0.70".toBigDecimal()
 
-// Stand bei Einführung: 97,5 %; die Überlebenden sind gleichwertige Mutanten wie entfernte Kotlin-Null-Prüfungen.
+// 97.5 % when introduced; the survivors are equivalent mutants such as removed Kotlin null checks.
 val minimumMutationScorePercent = 95
 
-// Die reinen Parser und Argument-Bauer, deren Tests ohne langsame End-to-End-Läufe auskommen.
+// The pure parsers and argument builders, whose tests need no slow end-to-end runs.
 val mutationTargetClasses =
     listOf(
         "io.github.ppuetsch.restic.ErrorOutput*",
         "io.github.ppuetsch.restic.Json*",
+        "io.github.ppuetsch.restic.PruneOutputCollector*",
+        "io.github.ppuetsch.restic.PruneResultKt*",
         "io.github.ppuetsch.restic.PruneSummaryParser*",
         "io.github.ppuetsch.restic.ArgumentBuilding*",
         "io.github.ppuetsch.restic.ResticConfiguration*",
@@ -97,9 +101,9 @@ dependencyLocking {
 }
 
 /**
- * Die Werkzeug-Konfigurationen (Dokka-Generator, ktlint, BouncyCastle des Kotlin-Plugins) sind nur auflösbar, nicht
- * deklarierbar; Constraints lassen sich dort nicht eintragen. Angehoben wird nur, nie abgesenkt, und nichts davon
- * landet in den veröffentlichten Metadaten.
+ * The tool configurations (Dokka generator, ktlint, the Kotlin plugin's BouncyCastle) can only be resolved, not declared
+ * on, so constraints cannot be added there. Versions are only ever raised, and none of this ends up in the published
+ * metadata.
  */
 val buildToolSecurityFloors =
     listOf(
@@ -158,7 +162,8 @@ dependencyCheck {
     failBuildOnCVSS = 7.0f
     formats = listOf("HTML", "SARIF")
     scanConfigurations = listOf("runtimeClasspath")
-    nvd.apiKey = providers.environmentVariable("NVD_API_KEY").orNull
+    // NVD's official yearly feeds need no API key, so the check also works for forks and never fails on an expired key.
+    nvd.datafeedUrl = "https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{0}.json.gz"
     analyzers.ossIndex.enabled = false
 }
 
@@ -181,7 +186,7 @@ kotlin {
         freeCompilerArgs.add("-Xjdk-release=$minimumJavaVersion")
     }
 
-    // Fängt versehentliche Änderungen am öffentlichen API ab; Absicht wird mit updateLegacyAbi bestätigt.
+    // Catches accidental changes of the public API; confirm intended ones with updateKotlinAbi.
     @OptIn(ExperimentalAbiValidation::class)
     abiValidation {}
 }
@@ -209,7 +214,7 @@ pitest {
     mutationThreshold.set(minimumMutationScorePercent)
 }
 
-// Jede öffentliche Deklaration braucht KDoc: Fehlt sie, scheitert die Doku und damit der Build.
+// Every public declaration needs KDoc: without it the documentation and thus the build fails.
 dokka {
     moduleName.set("restic-jvm")
     dokkaPublications.configureEach {
@@ -244,8 +249,12 @@ tasks.jar {
     }
 }
 
+/** The end-to-end tests mostly wait for restic processes; each test class has repositories of its own. */
+val parallelTestJvms = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)
+
 tasks.test {
     useJUnitPlatform()
+    maxParallelForks = parallelTestJvms
     javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(testJavaVersion.map(JavaLanguageVersion::of)) })
     finalizedBy(tasks.jacocoTestReport)
     testLogging {
@@ -278,7 +287,7 @@ tasks.jacocoTestCoverageVerification {
     }
 }
 
-// detektMain und detektTest analysieren mit Typauflösung; das einfache `detekt` sähe weniger.
+// detektMain and detektTest analyse with type resolution; plain `detekt` would see less.
 tasks.named("check") {
     dependsOn("detektMain", "detektTest", tasks.jacocoTestCoverageVerification)
 }

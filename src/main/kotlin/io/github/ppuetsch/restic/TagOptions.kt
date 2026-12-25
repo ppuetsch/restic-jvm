@@ -20,7 +20,7 @@ public class TagOptions private constructor(
 
     internal fun arguments(): List<String> =
         buildList {
-            addAll(filter.arguments())
+            addAll(filter.argumentsFor(snapshotIds))
             addTagGroups.forEach { optionalValue("--add", it.joinToString(",")) }
             removeTagGroups.forEach { optionalValue("--remove", it.joinToString(",")) }
             setTagGroups.forEach { optionalValue("--set", it.joinToString(",")) }
@@ -60,7 +60,7 @@ public class TagOptions private constructor(
         public fun build(): TagOptions = TagOptions(this)
     }
 
-    /** Einstieg in den [Builder]. */
+    /** Entry point to the [Builder]. */
     public companion object {
         /** A new [Builder] with no flags set. */
         @JvmStatic

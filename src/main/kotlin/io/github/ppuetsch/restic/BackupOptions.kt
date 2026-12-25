@@ -37,7 +37,7 @@ private val RESTIC_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern(
  * @property time Time of the snapshot (`--time`).
  * @property useFsSnapshot Backs up from a VSS snapshot on Windows (`--use-fs-snapshot`).
  * @property withAtime Also stores the access time (`--with-atime`).
- * @property verbose Reports every file as [BackupEvent.FileAction] (`--verbose`).
+ * @property verbose Reports every file as [BackupEvent.FileAction] or [BackupEvent.ExcludedItem] (`--verbose`).
  * @property cancellationToken Token that cancels the call.
  */
 public class BackupOptions private constructor(
@@ -230,7 +230,10 @@ public class BackupOptions private constructor(
         @JvmOverloads
         public fun withAtime(enabled: Boolean = true): Builder = apply { withAtime = enabled }
 
-        /** Additionally reports every file as [BackupEvent.FileAction] (`--verbose`). */
+        /**
+         * Additionally reports every file as [BackupEvent.FileAction] and, with restic 0.20 or later, everything left out as
+         * [BackupEvent.ExcludedItem] (`--verbose`).
+         */
         @JvmOverloads
         public fun verbose(enabled: Boolean = true): Builder = apply { verbose = enabled }
 

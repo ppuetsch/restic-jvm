@@ -1,7 +1,7 @@
-"""Listet gesperrte Maven-Abhängigkeiten mit bekannten Schwachstellen laut OSV.
+"""Lists locked Maven dependencies with vulnerabilities known to OSV.
 
-Scorecard prüft die Gradle-Lockfiles mit OSV; dieses Skript zeigt dieselben Funde lokal samt der ersten
-Version, die sie behebt, damit sie per Constraint angehoben werden können.
+Scorecard checks the Gradle lock files with OSV; this script shows the same findings locally, together with the first
+version that fixes them, so that they can be raised with a constraint.
 """
 
 import io
