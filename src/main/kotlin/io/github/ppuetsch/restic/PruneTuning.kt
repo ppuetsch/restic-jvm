@@ -77,27 +77,6 @@ public class PruneTuning private constructor(
     }
 }
 
-/**
- * `restic prune` has no JSON output; the figures are read from the text summary and are `null` when restic does not
- * print them (for example if future versions word them differently). Sizes come from figures such as "1.234 KiB"
- * and are therefore rounded to the displayed precision.
- *
- * @property outputLines The complete text output.
- * @property packsToKeep Packs that stay unchanged.
- * @property packsRepacked Packs that were repacked.
- * @property packsDeleted Packs that were deleted.
- * @property bytesFreed Freed space in bytes.
- */
-public data class PruneResult
-    @JvmOverloads
-    constructor(
-        val outputLines: List<String>,
-        val packsToKeep: Int? = null,
-        val packsRepacked: Int? = null,
-        val packsDeleted: Int? = null,
-        val bytesFreed: Long? = null,
-    )
-
 /** Receives a command's output line by line while it runs. */
 public fun interface OutputLineListener {
     /** A line of standard output. */

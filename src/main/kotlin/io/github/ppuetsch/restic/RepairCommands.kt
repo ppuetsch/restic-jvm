@@ -15,7 +15,10 @@ public class RepairCommands internal constructor(
         cancellationToken: CancellationToken? = null,
     ): CommandOutput = AdminCommands(runner.cancellableBy(cancellationToken)).repairIndex(readAllPacks)
 
-    /** Salvages the readable blobs of damaged packs (`restic repair packs`). */
+    /**
+     * Salvages the readable blobs of damaged packs (`restic repair packs`). With restic 0.20 or later, packs that are missing
+     * altogether are removed from the index as well.
+     */
     @JvmOverloads
     public fun packs(
         packIds: List<String>,

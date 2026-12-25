@@ -50,7 +50,7 @@ public class MountOptions private constructor(
         /** Mounts only snapshots of this host (`--host`); may be repeated. */
         public fun host(hostname: String): Builder = apply { filter.host(hostname) }
 
-        /** Mounts only snapshots that backed up exactly this path (`--path`); may be repeated. */
+        /** Mounts only snapshots that backed up this path (`--path`); if repeated, all paths must match. */
         public fun path(absolutePath: String): Builder = apply { filter.path(absolutePath) }
 
         /** Mounts only snapshots carrying all of these tags (`--tag`); several calls are combined with OR. */

@@ -1,10 +1,9 @@
 package io.github.ppuetsch.restic
 
-import tools.jackson.databind.JsonNode
-
 /**
  * Options for [MaintenanceCommands.check] (`restic check`).
  *
+ * @property filter Limits the check to the data of some snapshots by host, path and tags.
  * @property readData Reads and verifies all data blobs (`--read-data`).
  * @property readDataSubset Reads and verifies only part of the data (`--read-data-subset`).
  * @property withCache Uses the local cache instead of a fresh one (`--with-cache`).
@@ -14,6 +13,7 @@ import tools.jackson.databind.JsonNode
 public class CheckOptions private constructor(
     builder: Builder,
 ) {
+    public val filter: SnapshotFilter = builder.filter.build()
     public val readData: Boolean = builder.readData
     public val readDataSubset: String? = builder.readDataSubset
     public val withCache: Boolean = builder.withCache
@@ -22,6 +22,7 @@ public class CheckOptions private constructor(
 
     internal fun arguments(): List<String> =
         buildList {
+            addAll(filter.arguments())
             optionalFlag("--read-data", readData)
             optionalValue("--read-data-subset", readDataSubset)
             optionalFlag("--with-cache", withCache)
@@ -29,11 +30,27 @@ public class CheckOptions private constructor(
 
     /** Builds [CheckOptions]; every method sets one flag and returns the builder. */
     public class Builder internal constructor() {
+        internal val filter: SnapshotFilter.Builder = SnapshotFilter.builder()
         internal var readData: Boolean = false
         internal var readDataSubset: String? = null
         internal var withCache: Boolean = false
         internal var cancellationToken: CancellationToken? = null
         internal var progressListener: CheckProgressListener? = null
+
+        /** Checks only the data of snapshots of this host (`--host`); may be repeated. Needs restic 0.19 or later. */
+        public fun host(hostname: String): Builder = apply { filter.host(hostname) }
+
+        /**
+         * Checks only the data of snapshots that backed up this path (`--path`); if repeated, all paths must match.
+         * Needs restic 0.19 or later.
+         */
+        public fun path(absolutePath: String): Builder = apply { filter.path(absolutePath) }
+
+        /**
+         * Checks only the data of snapshots carrying all of these tags (`--tag`); several calls are combined with OR.
+         * Needs restic 0.19 or later.
+         */
+        public fun tag(vararg tags: String): Builder = apply { filter.tag(*tags) }
 
         /** Reads all data blobs and verifies their checksums (`--read-data`); downloads the whole repository. */
         @JvmOverloads

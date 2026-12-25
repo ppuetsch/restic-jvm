@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 import java.time.LocalDateTime
+import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteExisting
 import kotlin.io.path.writeText
 
@@ -311,5 +312,63 @@ class DiffTagRewriteCopyListTest {
         assertTrue(restic.list(ListObjectType.PACKS).isNotEmpty())
         assertTrue(restic.list(ListObjectType.INDEX).isNotEmpty())
         assertTrue(restic.list(ListObjectType.LOCKS).isEmpty())
+    }
+
+    @Test
+    fun `rewrite keeps only included files`() {
+        assumeResticAtLeast(0, 19)
+        val id = fixture.backup().snapshotId.orEmpty()
+
+        restic.modify().rewrite {
+            snapshotId(id)
+            include("*.txt")
+            forget()
+        }
+
+        assertEquals(setOf("a.txt", "b.txt"), namesIn(Restic.LATEST))
+    }
+
+    @Test
+    fun `rewrite reads include patterns from files and ignores case on request`() {
+        assumeResticAtLeast(0, 19)
+        val patterns = temporaryDirectory.resolve("patterns.txt").also { it.writeText("a.*\n") }
+        val upperCasePatterns = temporaryDirectory.resolve("upper.txt").also { it.writeText("B.*\n") }
+        fixture.backup()
+
+        restic.modify().rewrite {
+            includeFile(patterns)
+            caseInsensitiveIncludeFile(upperCasePatterns)
+            caseInsensitiveInclude("*.LOG")
+            forget()
+        }
+
+        assertEquals(setOf("a.txt", "b.txt", "debug.log"), namesIn(Restic.LATEST))
+    }
+
+    @Test
+    fun `list returns the packs of one snapshot`() {
+        assumeResticAtLeast(0, 20)
+        val first = fixture.backup().snapshotId.orEmpty()
+        fixture.source.resolve("a.txt").writeText("changed")
+        fixture.backup()
+
+        val packsOfFirst = restic.list(ListObjectType.packsOf(first))
+
+        val allPacks = restic.list(ListObjectType.PACKS)
+        assertTrue(packsOfFirst.isNotEmpty() && packsOfFirst.size < allPacks.size, "$packsOfFirst of $allPacks")
+        assertTrue(allPacks.containsAll(packsOfFirst))
+    }
+
+    @Test
+    fun `list skips the progress line before the packs of a snapshot`() {
+        val packId = "3b60d51219f0ed9b81c2839de6cf5336a68cf586f54bed3f91c13279db7f6074"
+        val fakeDirectory = temporaryDirectory.resolve("fake").createDirectories()
+
+        val packs =
+            FakeRestic(fakeDirectory, "out [0:00] 100.00%  1 / 1 snapshot", "out $packId")
+                .restic()
+                .list(ListObjectType.packsOf(Restic.LATEST))
+
+        assertEquals(listOf(packId), packs.map { it.id })
     }
 }

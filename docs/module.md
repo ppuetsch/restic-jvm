@@ -166,6 +166,25 @@ restic.files().dump(result.getSummary().getSnapshotId(), "/settings.json", buffe
 Settings restored = mapper.readValue(buffer.toByteArray(), Settings.class);
 ```
 
+### Clean up and see how much space was freed
+
+[Restic.forget][io.github.ppuetsch.restic.Restic.forget] removes snapshots,
+[restic.maintenance().prune()][io.github.ppuetsch.restic.MaintenanceCommands.prune] the data nobody needs any more.
+[PruneResult][io.github.ppuetsch.restic.PruneResult] has the figures; with restic 0.20 or later they are exact, and its
+`statistics` tell what is left.
+
+```java
+restic.forget(ForgetOptions.builder().keepLast(1).build());
+PruneResult result = restic.maintenance().prune();
+System.out.println("freed " + result.getBytesFreed() + " bytes in " + result.getPacksDeleted() + " packs");
+```
+
+```kotlin
+restic.forget { keepLast(1) }
+val result = restic.maintenance().prune()
+println("freed ${result.bytesFreed} bytes in ${result.packsDeleted} packs")
+```
+
 # Package io.github.ppuetsch.restic
 
 The whole public API: the facade [Restic][io.github.ppuetsch.restic.Restic], the configuration, one options builder

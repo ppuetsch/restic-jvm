@@ -1,6 +1,7 @@
 package io.github.ppuetsch.restic
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -67,5 +68,14 @@ class DocumentationExamplesKotlinTest {
         val content = buffer.toString(Charsets.UTF_8)
 
         assertEquals(SPECIAL_CONTENT, content)
+    }
+
+    @Test
+    fun `clean up and see how much space was freed`() {
+        restic.forget { keepLast(1) }
+        val result = restic.maintenance().prune()
+        println("freed ${result.bytesFreed} bytes in ${result.packsDeleted} packs")
+
+        assertTrue(result.bytesFreed!! > 0)
     }
 }

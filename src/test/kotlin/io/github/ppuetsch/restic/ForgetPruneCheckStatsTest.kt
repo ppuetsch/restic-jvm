@@ -210,7 +210,7 @@ class ForgetPruneCheckStatsTest {
     fun `prune frees space after forget`() {
         restic.forget { keepLast(1) }
         val result = restic.maintenance().prune()
-        assertTrue(result.outputLines.any { it.contains("done") }, result.outputLines.toString())
+        assertTrue(result.bytesFreed!! > 0, result.outputLines.toString())
         assertTrue(restic.maintenance().check().isHealthy())
     }
 
@@ -299,5 +299,36 @@ class ForgetPruneCheckStatsTest {
                     path(fixture.source.toString())
                 }.snapshotsCount,
         )
+    }
+
+    @Test
+    fun `forget with prune reports the figures of the prune run`() {
+        assumeResticAtLeast(0, 20)
+        val packsBefore = restic.list(ListObjectType.PACKS).size
+
+        val prune =
+            restic
+                .forget {
+                    keepLast(1)
+                    prune()
+                    maxUnused("0")
+                }.prune
+
+        assertEquals(packsBefore.toLong(), prune?.statistics?.packs?.total)
+        assertTrue(prune?.bytesFreed!! > 0)
+        assertFalse(prune.outputLines.any { it.contains('{') }, prune.outputLines.toString())
+    }
+
+    @Test
+    fun `check can be limited to some snapshots`() {
+        assumeResticAtLeast(0, 19)
+        val result =
+            restic.maintenance().check {
+                host(restic.snapshots().first().hostname)
+                path(fixture.source.toString())
+                tag("new")
+                readData()
+            }
+        assertTrue(result.isHealthy())
     }
 }

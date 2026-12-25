@@ -1,12 +1,17 @@
 package io.github.ppuetsch.restic
 
+/** Also keeps restic from taking the host filter from the environment variable `RESTIC_HOST`. */
+private const val NO_HOST_FILTER: String = "--host="
+
 /**
  * Snapshot selection shared by many commands (`--host`, `--path`, `--tag`).
- * Several hosts or paths form an OR selection; within one tag group all tags must match,
- * several tag groups are combined with OR.
+ * Several hosts form an OR selection, several paths must all be among the paths of the snapshot; within one tag group all
+ * tags must match, several tag groups are combined with OR.
+ *
+ * Has no effect on snapshots selected by their ID, only on `latest` and on calls without a snapshot.
  *
  * @property hosts Allowed hosts.
- * @property paths Allowed backed-up paths.
+ * @property paths Paths the snapshot must have backed up, all of them.
  * @property tagGroups Tag groups, one of which must match completely.
  */
 public class SnapshotFilter private constructor(
@@ -23,7 +28,16 @@ public class SnapshotFilter private constructor(
             tagGroups.forEach { optionalValue("--tag", it.joinToString(",")) }
         }
 
-    /** Builds a [SnapshotFilter]; every method widens the selection and returns the builder. */
+    /**
+     * restic never applied the filter to explicit IDs, but 0.20.0 fails if both are given, even if the filter only comes
+     * from `RESTIC_HOST` ([restic issue 22284](https://github.com/restic/restic/issues/22284)).
+     */
+    internal fun argumentsFor(snapshotIds: List<String>): List<String> {
+        val selectsByIdOnly = snapshotIds.isNotEmpty() && Restic.LATEST !in snapshotIds
+        return if (selectsByIdOnly) listOf(NO_HOST_FILTER) else arguments()
+    }
+
+    /** Builds a [SnapshotFilter]; every method adds a condition and returns the builder. */
     public class Builder internal constructor() {
         internal val hosts: MutableList<String> = mutableListOf()
         internal val paths: MutableList<String> = mutableListOf()
@@ -32,7 +46,7 @@ public class SnapshotFilter private constructor(
         /** Allows snapshots of this host; may be repeated. */
         public fun host(hostname: String): Builder = apply { hosts.add(hostname) }
 
-        /** Allows snapshots that backed up exactly this absolute path; may be repeated. */
+        /** Allows snapshots that backed up this absolute path; if repeated, all paths must match. */
         public fun path(absolutePath: String): Builder = apply { paths.add(absolutePath) }
 
         /** All given tags must apply to the snapshot. */

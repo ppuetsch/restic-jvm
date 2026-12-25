@@ -16,6 +16,10 @@ private val REWRITE_TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern
  * @property caseInsensitiveExcludes Exclude patterns ignoring case (`--iexclude`).
  * @property excludeFiles Files with exclude patterns (`--exclude-file`).
  * @property caseInsensitiveExcludeFiles Files with exclude patterns ignoring case (`--iexclude-file`).
+ * @property includes Patterns to keep, everything else is removed (`--include`).
+ * @property caseInsensitiveIncludes Include patterns ignoring case (`--iinclude`).
+ * @property includeFiles Files with include patterns (`--include-file`).
+ * @property caseInsensitiveIncludeFiles Files with include patterns ignoring case (`--iinclude-file`).
  * @property forget Removes the originals after rewriting (`--forget`).
  * @property newHost New host name of the snapshots (`--new-host`).
  * @property newTime New time of the snapshots (`--new-time`).
@@ -32,6 +36,10 @@ public class RewriteOptions private constructor(
     public val caseInsensitiveExcludes: List<String> = builder.caseInsensitiveExcludes.toList()
     public val excludeFiles: List<Path> = builder.excludeFiles.toList()
     public val caseInsensitiveExcludeFiles: List<Path> = builder.caseInsensitiveExcludeFiles.toList()
+    public val includes: List<String> = builder.includes.toList()
+    public val caseInsensitiveIncludes: List<String> = builder.caseInsensitiveIncludes.toList()
+    public val includeFiles: List<Path> = builder.includeFiles.toList()
+    public val caseInsensitiveIncludeFiles: List<Path> = builder.caseInsensitiveIncludeFiles.toList()
     public val forget: Boolean = builder.forget
     public val newHost: String? = builder.newHost
     public val newTime: LocalDateTime? = builder.newTime
@@ -40,12 +48,16 @@ public class RewriteOptions private constructor(
 
     internal fun arguments(): List<String> =
         buildList {
-            addAll(filter.arguments())
+            addAll(filter.argumentsFor(snapshotIds))
             optionalFlag("--dry-run", dryRun)
             excludes.forEach { optionalValue("--exclude", it) }
             caseInsensitiveExcludes.forEach { optionalValue("--iexclude", it) }
             excludeFiles.forEach { optionalValue("--exclude-file", it) }
             caseInsensitiveExcludeFiles.forEach { optionalValue("--iexclude-file", it) }
+            includes.forEach { optionalValue("--include", it) }
+            caseInsensitiveIncludes.forEach { optionalValue("--iinclude", it) }
+            includeFiles.forEach { optionalValue("--include-file", it) }
+            caseInsensitiveIncludeFiles.forEach { optionalValue("--iinclude-file", it) }
             optionalFlag("--forget", forget)
             optionalValue("--new-host", newHost)
             optionalValue("--new-time", newTime?.format(REWRITE_TIME_FORMAT))
@@ -62,6 +74,10 @@ public class RewriteOptions private constructor(
         internal val caseInsensitiveExcludes: MutableList<String> = mutableListOf()
         internal val excludeFiles: MutableList<Path> = mutableListOf()
         internal val caseInsensitiveExcludeFiles: MutableList<Path> = mutableListOf()
+        internal val includes: MutableList<String> = mutableListOf()
+        internal val caseInsensitiveIncludes: MutableList<String> = mutableListOf()
+        internal val includeFiles: MutableList<Path> = mutableListOf()
+        internal val caseInsensitiveIncludeFiles: MutableList<Path> = mutableListOf()
         internal var forget: Boolean = false
         internal var newHost: String? = null
         internal var newTime: LocalDateTime? = null
@@ -71,7 +87,7 @@ public class RewriteOptions private constructor(
         /** Rewrites only snapshots of this host (`--host`); may be repeated. */
         public fun host(hostname: String): Builder = apply { filter.host(hostname) }
 
-        /** Rewrites only snapshots that backed up exactly this path (`--path`); may be repeated. */
+        /** Rewrites only snapshots that backed up this path (`--path`); if repeated, all paths must match. */
         public fun path(absolutePath: String): Builder = apply { filter.path(absolutePath) }
 
         /** Rewrites only snapshots carrying all of these tags (`--tag`); several calls are combined with OR. */
@@ -96,6 +112,21 @@ public class RewriteOptions private constructor(
         /** Like [excludeFile], ignoring case (`--iexclude-file`). */
         public fun caseInsensitiveExcludeFile(file: Path): Builder = apply { caseInsensitiveExcludeFiles.add(file) }
 
+        /**
+         * Keeps only matching paths in the snapshots (`--include`); may be repeated, but not combined with excludes.
+         * Needs restic 0.19 or later.
+         */
+        public fun include(pattern: String): Builder = apply { includes.add(pattern) }
+
+        /** Like [include], ignoring case (`--iinclude`). */
+        public fun caseInsensitiveInclude(pattern: String): Builder = apply { caseInsensitiveIncludes.add(pattern) }
+
+        /** Reads include patterns line by line from a file (`--include-file`); see [include]. */
+        public fun includeFile(file: Path): Builder = apply { includeFiles.add(file) }
+
+        /** Like [includeFile], ignoring case (`--iinclude-file`). */
+        public fun caseInsensitiveIncludeFile(file: Path): Builder = apply { caseInsensitiveIncludeFiles.add(file) }
+
         /** Removes the original snapshots after the new ones were created. */
         @JvmOverloads
         public fun forget(enabled: Boolean = true): Builder = apply { forget = enabled }
@@ -117,7 +148,7 @@ public class RewriteOptions private constructor(
         public fun build(): RewriteOptions = RewriteOptions(this)
     }
 
-    /** Einstieg in den [Builder]. */
+    /** Entry point to the [Builder]. */
     public companion object {
         /** A new [Builder] with no flags set. */
         @JvmStatic

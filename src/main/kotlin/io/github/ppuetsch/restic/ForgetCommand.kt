@@ -36,15 +36,20 @@ public data class ForgetGroup(
  * Result of [Restic.forget].
  *
  * @property groups The decisions per group.
- * @property pruneOutputLines Only with `prune`: the text output of the subsequent prune run.
+ * @property pruneOutputLines Only with `prune`: the output of the subsequent prune run as readable text.
+ * @property prune Only with `prune`: the figures of the subsequent prune run; exact with restic 0.20 and later. `null` if
+ *   restic printed nothing about it: when no snapshot was removed, and always with restic 0.19.
  */
-public data class ForgetResult(
-    val groups: List<ForgetGroup>,
-    val pruneOutputLines: List<String>,
-) {
-    /** All removed snapshots across all groups. */
-    public fun removedSnapshots(): List<Snapshot> = groups.flatMap { it.remove }
-}
+public data class ForgetResult
+    @JvmOverloads
+    constructor(
+        val groups: List<ForgetGroup>,
+        val pruneOutputLines: List<String>,
+        val prune: PruneResult? = null,
+    ) {
+        /** All removed snapshots across all groups. */
+        public fun removedSnapshots(): List<Snapshot> = groups.flatMap { it.remove }
+    }
 
 private fun forgetGroupFrom(node: JsonNode) =
     ForgetGroup(
@@ -72,7 +77,7 @@ internal class ForgetCommand(
         outputListener: OutputLineListener?,
     ): ForgetResult {
         var groups: List<ForgetGroup>? = null
-        val pruneOutput = mutableListOf<String>()
+        val pruneOutput = PruneOutputCollector()
         val request =
             ProcessRequest(
                 listOf("forget", "--json") + options.arguments(),
@@ -87,11 +92,12 @@ internal class ForgetCommand(
                 }
 
                 else -> {
-                    pruneOutput += line
-                    outputListener?.onLine(line)
+                    val readableLine = pruneOutput.accept(line)
+                    outputListener?.onLine(readableLine)
                 }
             }
         }
-        return ForgetResult(groups.orEmpty(), pruneOutput)
+        val prune = pruneOutput.result()
+        return ForgetResult(groups.orEmpty(), prune.outputLines, prune.takeIf { it.outputLines.isNotEmpty() })
     }
 }

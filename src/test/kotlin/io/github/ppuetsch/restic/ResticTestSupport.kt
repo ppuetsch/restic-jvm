@@ -1,5 +1,6 @@
 package io.github.ppuetsch.restic
 
+import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.PipedInputStream
 import java.io.PipedOutputStream
 import java.nio.file.Path
@@ -25,6 +26,18 @@ internal fun resticFor(
             .apply(configure)
             .build(),
     )
+
+private val testedResticVersion: ResticVersion by lazy {
+    Restic(ResticConfiguration.builder().binary(resticBinaryForTests).build()).tools().version()
+}
+
+/** Skips the test when the tested restic is older; CI also runs the oldest supported version. */
+internal fun assumeResticAtLeast(
+    major: Int,
+    minor: Int,
+) {
+    assumeTrue(testedResticVersion.isAtLeast(major, minor), "needs restic $major.$minor, tested is ${testedResticVersion.version}")
+}
 
 /** A fresh local repository and a source directory with three files (`a.txt`, `debug.log`, `sub/b.txt`). */
 internal class RepositoryFixture(

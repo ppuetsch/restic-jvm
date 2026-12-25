@@ -11,7 +11,7 @@
 [![Release](https://img.shields.io/github/v/release/ppuetsch/restic-jvm?sort=semver)](https://github.com/ppuetsch/restic-jvm/releases/latest)
 [![Java](https://img.shields.io/badge/Java-17%2B-orange?logo=openjdk)](https://openjdk.org/projects/jdk/17/)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org)
-[![restic](https://img.shields.io/badge/restic-0.18%20%7C%200.19-blue)](https://restic.net)
+[![restic](https://img.shields.io/badge/restic-0.18%20%7C%200.19%20%7C%200.20-blue)](https://restic.net)
 [![License](https://img.shields.io/github/license/ppuetsch/restic-jvm)](LICENSE)
 
 Kotlin library (fully usable from Java) that drives the [restic](https://restic.net) backup CLI.
@@ -21,7 +21,8 @@ It starts the `restic` binary, speaks its documented `--json` interface and maps
 - Repositories are addressed with restic connection strings: `C:/backups/repo`, `sftp:user@host:/path`, `rclone:remote:path`, `s3:...`
 - Passwords never appear on the command line (environment variable, file or command)
 - Streaming results (backup progress, `ls`, `restore`, `diff`) via listeners, no extra dependencies
-- Every restic command and flag has a counterpart; tested end to end against real repositories on Linux and Windows
+- Every restic command and flag has a counterpart, which a test compares with the help texts of restic itself; tested end to
+  end against real repositories on Linux and Windows
 
 restic itself comes either from the `PATH`, from `binary(...)`, or bundled with the library (see below).
 
@@ -35,7 +36,7 @@ Releases are on Maven Central.
 
 ```kotlin
 dependencies {
-    implementation("io.github.ppuetsch:restic-jvm:0.1.2")
+    implementation("io.github.ppuetsch:restic-jvm:0.2.0")
 }
 ```
 
@@ -44,7 +45,7 @@ dependencies {
 To run with nothing but Java installed, add the artifact with the restic binary for the platform the service runs on:
 
 ```kotlin
-runtimeOnly("io.github.ppuetsch:restic-jvm-binary-linux-x86_64:0.1.2")
+runtimeOnly("io.github.ppuetsch:restic-jvm-binary-linux-x86_64:0.2.0")
 ```
 
 Available: `linux-x86_64`, `linux-aarch64`, `windows-x86_64`, `macos-x86_64`, `macos-aarch64`, or
@@ -54,7 +55,8 @@ the service *runs* on, not the one it is built on: a Linux Docker image built on
 Without `binary(...)`, the library uses the bundled binary for the running platform if one is on the class path, and
 `restic` from the `PATH` otherwise. On first use it extracts the binary into the user's cache directory
 (`bundledBinaryDirectory(...)` changes that, for example for read-only containers) and checks its SHA-256 before every
-first run in a JVM. The binaries are restic's official release builds (BSD 2-Clause, license included); the build
+first run in a JVM. This release bundles **restic 0.20.0**, which fixes two security problems of `restore`
+([release notes](https://github.com/restic/restic/releases/tag/v0.20.0)). The binaries are restic's official release builds (BSD 2-Clause, license included); the build
 pins their checksums, which match restic's signed `SHA256SUMS`.
 
 ## Kotlin
@@ -190,26 +192,43 @@ val prune = restic.maintenance().prune(PruneOptions.DEFAULT, listener)
 println("freed ${prune.bytesFreed} bytes, deleted ${prune.packsDeleted} packs, repacked ${prune.packsRepacked} packs")
 ```
 
-`restic prune` has no JSON output, so `PruneResult` is read from the text summary (tested with restic 0.18):
-`bytesFreed` comes from `total prune:` and is rounded to the displayed precision (`1.234 KiB`);
-pack counts come from `removing N old packs`, the `N / M packs repacked` progress line or, with `verbose`, `to delete: N packs`.
-If restic prints no summary the figures are `null`; the raw `outputLines` are always available.
+Where the figures of `PruneResult` come from depends on the call, because restic shows progress only as text:
+
+| Call | restic 0.20 and later | restic 0.18 and 0.19 |
+|---|---|---|
+| `prune()` without a listener | exact, all of them in `statistics` | read from the text |
+| `prune()` with a listener | live progress, figures read from the text | the same |
+| `forget { prune() }` (`ForgetResult.prune`) | exact, all of them in `statistics` | 0.18: read from the text, 0.19: `null` |
+
+Figures read from the text are rounded to the displayed precision (`1.234 KiB`) and `null` if restic does not print them.
+
+```kotlin
+val statistics = restic.maintenance().prune().statistics // null before restic 0.20
+println("${statistics?.bytes?.remaining} bytes left, ${statistics?.bytes?.remainingUnused} of them unused")
+```
 
 ## Command coverage
 
 | restic | Library |
 |---|---|
-| `init`, `version` | `init`, `version` |
+| `init`, `forget`, `find` | `init`, `forget`, `find`, `findObjects` |
 | `backup` (incl. stdin, stdin-from-command) | `backup`, `backupStandardInput`, `backupCommandOutput` |
-| `snapshots`, `ls`, `find` | `snapshots`, `snapshotGroups`, `ls`, `listNodes`, `find`, `findObjects` |
-| `restore`, `dump`, `cat` | `restore`, `dump`, `dumpToFile`, `cat` (raw bytes), typed `catConfig`, `catSnapshot`, `catKey`, `catLock`, `catTree`, `catIndex`, `catMasterKey` |
-| `forget`, `prune`, `check`, `stats` | `forget`, `prune`, `check`, `stats` |
-| `diff`, `copy`, `tag`, `rewrite`, `list` | `diff`, `diffAll`, `copy`, `tag`, `rewrite`, `list`, `listBlobs` |
-| `key list/add/passwd/remove` | `listKeys`, `addKey`, `changePassword`, `removeKey` |
-| `unlock`, `migrate`, `cache`, `features`, `recover` | same names |
-| `repair index/packs/snapshots` | `repairIndex`, `repairPacks`, `repairSnapshots` |
-| `mount` (FUSE, not Windows) | `mount` returning a closable `MountHandle` |
-| `generate`, `self-update`, `help`, `options` | `generate`, `completion`, `selfUpdate`, `help`, `extendedOptions` |
+| `snapshots`, `list`, `restore` | `snapshots`, `snapshotGroups`, `list` (also `ListObjectType.packsOf(snapshotId)`), `restore` |
+| `ls`, `dump`, `diff` | `files()`: `ls`, `listNodes`, `dump`, `dumpToFile`, `diff`, `diffAll` |
+| `mount` (FUSE, not Windows) | `files().mount` returning a closable `MountHandle` |
+| `tag`, `rewrite`, `copy` | `modify()`: same names |
+| `prune`, `check`, `stats`, `unlock`, `migrate`, `cache`, `features`, `recover` | `maintenance()`: same names |
+| `repair index/packs/snapshots` | `repair()`: `index`, `packs`, `snapshots` |
+| `key list/add/passwd/remove` | `keys()`: `list`, `add`, `changePassword`, `remove` |
+| `cat` | `cat()`: typed `config`, `snapshot`, `key`, `lock`, `tree`, `index`, `masterKey`; also `raw` and `text` |
+| `version`, `generate`, `self-update`, `help`, `options` | `tools()`: `version`, `generate`, `completion`, `selfUpdate`, `help`, `extendedOptions` |
+
+Some options need a newer restic than the oldest supported 0.18; older versions reject them with a `ResticFailedException`:
+
+| Since restic | Library |
+|---|---|
+| 0.19 | `Compression.FASTEST` and `BETTER`, `include*` of `RewriteOptions`, `host`, `path` and `tag` of `CheckOptions` |
+| 0.20 | `ListObjectType.packsOf(snapshotId)`; `BackupEvent.ExcludedItem` and `PruneResult.statistics` stay silent before |
 
 Global flags (`--no-lock`, `--compression`, `--limit-upload`, `--option`, ...) are on `ResticConfiguration`.
 
@@ -218,7 +237,8 @@ Global flags (`--no-lock`, `--compression`, `--limit-upload`, `--option`, ...) a
 - Commands without JSON output (`copy`, `rewrite`, `recover`, `repair`, ...) return their text lines.
 - On Windows, restoring a snapshot that contains ancestors such as `C:\Users` fails when restic cannot set their timestamps; restore a sub folder (`latest:/C/Users/me/docs`) instead.
 - `check` reports repository damage in `CheckResult.isHealthy()` instead of throwing. Its JSON is parsed into `CheckResult.messages` (`CheckMessage.Summary`/`Error`/`Text`); `outputLines` and the listener get readable text, never raw JSON.
-- restic's JSON is always returned as typed objects, never as raw strings; `catText` is only for non-JSON objects.
+- `host`, `path` and `tag` filters only apply to `latest` or without a snapshot; restic ignores them for explicit snapshot IDs. restic 0.20.0 fails on that combination, even if the filter only comes from `RESTIC_HOST` ([#22284](https://github.com/restic/restic/issues/22284)); the library avoids it.
+- restic's JSON is always returned as typed objects, never as raw strings; `cat().text` is only for non-JSON objects.
 
 ## Build
 
@@ -230,7 +250,7 @@ Building needs JDK 25; the library is compiled for Java 17 (bytecode and API), a
 ./gradlew pitest                  # mutation testing of the parsers and argument building
 ./gradlew updateKotlinAbi         # accept an intended change of the public API
 ./gradlew cyclonedxDirectBom      # CycloneDX SBOM in build/reports/sbom
-./gradlew dependencyCheckAnalyze  # OWASP dependency check; set NVD_API_KEY for a fast NVD download
+./gradlew dependencyCheckAnalyze  # OWASP dependency check
 ./gradlew sonar                   # SonarCloud analysis; needs SONAR_TOKEN
 ./gradlew dokkaGeneratePublicationHtml  # API docs in build/dokka/html
 python scripts/vulnerable_locks.py      # locked dependencies (incl. build tools) with known vulnerabilities (OSV)
@@ -243,7 +263,7 @@ python scripts/vulnerable_locks.py      # locked dependencies (incl. build tools
 - a change of the public API that is not recorded in `api/restic-jvm.api`
 - line coverage below 90 % or branch coverage below 70 % (JaCoCo)
 
-CI runs this on Linux and Windows against restic 0.18 and 0.19, plus PIT (mutation score at least 95 %), the API docs
+CI runs this on Linux and Windows against restic 0.18, 0.19 and 0.20, plus PIT (mutation score at least 95 %), the API docs
 (any public declaration without KDoc fails them), CodeQL,
 OpenSSF Scorecard, the OWASP dependency check and SonarCloud. Findings go to GitHub code scanning; everything repeats
 weekly to catch newly published vulnerabilities. `main` only accepts pull requests with green checks.
@@ -282,8 +302,8 @@ Each release carries the jars, their PGP signatures, a CycloneDX SBOM and the pu
 
 ```
 gpg --import signing-key.asc
-gpg --verify restic-jvm-0.1.2.jar.asc restic-jvm-0.1.2.jar
-gh attestation verify restic-jvm-0.1.2.jar --repo ppuetsch/restic-jvm
+gpg --verify restic-jvm-0.2.0.jar.asc restic-jvm-0.2.0.jar
+gh attestation verify restic-jvm-0.2.0.jar --repo ppuetsch/restic-jvm
 ```
 
 Apache License 2.0.

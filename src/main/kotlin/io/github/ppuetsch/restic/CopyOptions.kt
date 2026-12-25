@@ -35,7 +35,7 @@ public class CopyOptions private constructor(
 
     internal fun arguments(): List<String> =
         buildList {
-            addAll(filter.arguments())
+            addAll(filter.argumentsFor(snapshotIds))
             optionalValue("--from-repo", fromRepository)
             optionalValue("--from-repository-file", fromRepositoryFile)
             optionalValue("--from-password-file", fromPasswordFile)
@@ -63,7 +63,7 @@ public class CopyOptions private constructor(
         /** Copies only snapshots of this host (`--host`); may be repeated. */
         public fun host(hostname: String): Builder = apply { filter.host(hostname) }
 
-        /** Copies only snapshots that backed up exactly this path (`--path`); may be repeated. */
+        /** Copies only snapshots that backed up this path (`--path`); if repeated, all paths must match. */
         public fun path(absolutePath: String): Builder = apply { filter.path(absolutePath) }
 
         /** Copies only snapshots carrying all of these tags (`--tag`); several calls are combined with OR. */
@@ -101,7 +101,7 @@ public class CopyOptions private constructor(
         public fun build(): CopyOptions = CopyOptions(this)
     }
 
-    /** Einstieg in den [Builder]. */
+    /** Entry point to the [Builder]. */
     public companion object {
         /** A new [Builder] with no flags set. */
         @JvmStatic

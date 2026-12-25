@@ -22,7 +22,7 @@ public class SnapshotsOptions private constructor(
 
     internal fun arguments(): List<String> =
         buildList {
-            addAll(filter.arguments())
+            addAll(filter.argumentsFor(snapshotIds))
             optionalValue("--group-by", groupBy)
             optionalValue("--latest", latest)
             optionalFlag("--compact", compact)
@@ -41,7 +41,7 @@ public class SnapshotsOptions private constructor(
         /** Only snapshots of this host (`--host`); may be repeated. */
         public fun host(hostname: String): Builder = apply { filter.host(hostname) }
 
-        /** Only snapshots that backed up exactly this path (`--path`); may be repeated. */
+        /** Only snapshots that backed up this path (`--path`); if repeated, all paths must match. */
         public fun path(absolutePath: String): Builder = apply { filter.path(absolutePath) }
 
         /** Only snapshots carrying all of these tags (`--tag`); several calls are combined with OR. */

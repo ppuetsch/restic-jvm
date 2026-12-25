@@ -243,17 +243,20 @@ internal class PruneCommand(
         options: PruneOptions,
         listener: OutputLineListener?,
     ): PruneResult {
-        val lines = mutableListOf<String>()
+        val output = PruneOutputCollector()
         val request =
             ProcessRequest(
-                listOf("prune") + options.arguments(),
+                listOf("prune") + outputFormat(listener) + options.arguments(),
                 cancellation = options.cancellationToken,
                 onStandardErrorLine = readableErrorLines(listener),
             )
         runner.runChecked(request) { line ->
-            lines += line
-            listener?.onLine(line)
+            val readableLine = output.accept(line)
+            listener?.onLine(readableLine)
         }
-        return PruneSummaryParser.parse(lines)
+        return output.result()
     }
+
+    /** With `--json`, restic prints exact figures but no progress, which is what a listener is there for. */
+    private fun outputFormat(listener: OutputLineListener?): List<String> = if (listener == null) listOf("--json") else emptyList()
 }

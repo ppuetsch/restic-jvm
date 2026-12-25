@@ -43,6 +43,16 @@ public sealed interface BackupEvent {
     ) : BackupEvent
 
     /**
+     * Only with [BackupOptions.Builder.verbose] and restic 0.20 or later: a file or directory was left out because of an
+     * exclude rule. The content of an excluded directory is not reported separately.
+     *
+     * @property item Path in the notation of the operating system, on Windows for example `C:\Users\me\cache`.
+     */
+    public data class ExcludedItem(
+        val item: String,
+    ) : BackupEvent
+
+    /**
      * A file or directory could not be backed up; the backup continues.
      *
      * @property item Affected path, if known.
@@ -136,6 +146,7 @@ internal fun backupEventFrom(node: JsonNode): BackupEvent? =
     when (node.messageType()) {
         "status" -> statusFrom(node)
         "verbose_status" -> fileActionFrom(node)
+        "excluded_item" -> BackupEvent.ExcludedItem(node.text("item"))
         "error" -> errorFrom(node)
         "summary" -> BackupEvent.Summary(summaryFrom(node))
         else -> null
